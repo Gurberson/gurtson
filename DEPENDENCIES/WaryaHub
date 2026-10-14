@@ -36875,14 +36875,21 @@ end
                 end)
 
                 cheat_client.feature_connections.hold_block = utility:Connection(rs.RenderStepped, LPH_NO_VIRTUALIZE(function()
-                    if holdingF and plr.Character then
+                    local character = plr.Character
+                    if holdingF and character then
+                        -- AttackExcept temporarily disables the Hold Block hack.
+                        -- Keep the toggle/input state intact so it resumes immediately once AttackExcept is gone.
+                        if FindFirstChild(character, "AttackExcept") then
+                            return
+                        end
+
                         local delay = ((Options and Options.HoldBlockDelay and Options.HoldBlockDelay.Value) or 0) / 1000
                         local now = tick()
 
                         if now - last_block_time >= delay then
-                            local remote = plr.Character:FindFirstChild("CharacterHandler")
-                                and plr.Character.CharacterHandler:FindFirstChild("Remotes")
-                                and plr.Character.CharacterHandler.Remotes:FindFirstChild("Block")
+                            local remote = character:FindFirstChild("CharacterHandler")
+                                and character.CharacterHandler:FindFirstChild("Remotes")
+                                and character.CharacterHandler.Remotes:FindFirstChild("Block")
 
                             if remote then
                                 pcall(function()
